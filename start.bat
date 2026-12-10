@@ -12,6 +12,7 @@ if errorlevel 1 goto nogit
 
 if not exist ".git" git init -q
 git branch -M main >nul 2>nul
+git config core.autocrlf false
 git config user.name >nul 2>nul || git config user.name "DiasAbdulll"
 git config user.email >nul 2>nul || git config user.email "DiasAbdulll@users.noreply.github.com"
 git remote remove origin >nul 2>nul
@@ -30,7 +31,14 @@ echo [GitHub] Git орнатылмаған, жүктеу өткізілді. О�
 goto run
 
 :pushfail
-echo [GitHub] Жүктелмеді. Интернетті, GitHub-қа кіруді және репозиторий атын тексеріңіз.
+echo.
+echo [GitHub] Жүктелмеді. Егер 403 қатесі болса, бұл компьютерде басқа GitHub аккаунты сақталған.
+choice /c YN /m "Сақталған GitHub кіруін өшіріп, DiasAbdulll аккаунтымен қайта кіру керек пе"
+if errorlevel 2 goto run
+cmdkey /delete:git:https://github.com >nul 2>nul
+echo Енді ашылған терезеде DiasAbdulll аккаунтымен кіріңіз...
+git push -u origin main
+if errorlevel 1 (echo [GitHub] Қайтадан жүктелмеді.) else (echo [GitHub] Дайын: барлық файл жүктелді.)
 goto run
 
 :run
