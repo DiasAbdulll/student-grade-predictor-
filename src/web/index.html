@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Студент бағасын болжау жүйесі</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#6b7385;--pri:#4f46e5;--ok:#16a34a;--bad:#dc2626;--line:#e5e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#10131c;--card:#1a1f2d;--text:#e8ebf4;--muted:#99a1b5;--line:#2b3246}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:22px 28px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{max-width:1100px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 14px;font-size:17px}.full{grid-column:1/-1}
+label{display:block;font-size:14px;margin-top:12px}
+.row{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;accent-color:var(--pri)}
+input[type=number],input[type=text],textarea{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
+input[type=number]{width:74px}input[type=text]{width:100%}textarea{width:100%;height:110px;font-family:monospace;font-size:12px}
+button{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin-top:16px}
+button.sec{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.score{font-size:56px;font-weight:800;line-height:1}.letter{font-size:30px;font-weight:800;color:var(--pri)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--pri);transition:width .5s}
+.f{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;gap:8px}.pos{color:var(--ok)}.neg{color:var(--bad)}
+.tip{background:var(--bg);border-left:3px solid var(--pri);padding:8px 10px;margin-top:8px;border-radius:6px;font-size:14px}
+.warn{background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:8px;margin-top:10px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+.muted{color:var(--muted);font-size:13px}.err{color:var(--bad);font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>🎓 Студенттің қорытынды бағасын болжау жүйесі</h1>
+<p>Машиналық оқыту (сызықтық регрессия) негізінде баға мен тәуекелді алдын ала анықтайды</p></header>
+<main>
+<section class="card">
+  <h2>Студент деректері</h2>
+  <label>Студент аты-жөні (міндетті емес)<input type="text" id="student" placeholder="Мысалы: Айдос Н."></label>
+  <div id="fields"></div>
+  <button id="go">Болжау</button>
+  <div class="err" id="err"></div>
+</section>
+
+<section class="card" id="resCard">
+  <h2>Нәтиже</h2>
+  <div id="empty" class="muted">Сол жақтағы деректерді толтырып, «Болжау» батырмасын басыңыз.</div>
+  <div id="result" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <div><div class="score" id="score">0</div><div class="muted">болжамды қорытынды балл / 100</div></div>
+      <div style="text-align:right"><div class="letter" id="letter">A</div><div class="muted" id="gtext"></div><div class="muted" id="gpa"></div></div>
+    </div>
+    <div class="bar"><i id="barFill" style="width:0"></i></div>
+    <div id="risk"></div>
+    <h2 style="margin-top:16px">Факторлардың әсері</h2>
+    <div class="muted">Орташа студентпен салыстырғанда (балл)</div>
+    <div id="factors"></div>
+    <h2 style="margin-top:16px">Кеңестер</h2>
+    <div id="tips"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Топты CSV арқылы болжау</h2>
+  <div class="muted">Баған атаулары: student,attendance,study_hours,prev_score,homework,midterm</div>
+  <textarea id="csv">student,attendance,study_hours,prev_score,homework,midterm
+Айдос,95,14,82,95,88
+Мадина,70,6,65,60,55
+Ержан,50,2,48,40,35
+Әлия,88,10,75,85,72</textarea>
+  <div class="row"><button id="batch">Топты болжау</button><button class="sec" id="clear">Тарихты тазалау</button></div>
+  <div id="batchOut" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+  <h2>Модель туралы</h2>
+  <div id="info" class="muted">Жүктелуде…</div>
+  <h2 style="margin-top:16px">Соңғы болжамдар</h2>
+  <div id="hist"></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let features=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p,body){
+  const r=await fetch(p,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);
+  const j=await r.json(); if(!r.ok) throw new Error(j.error||"Қате"); return j;
+}
+async function init(){
+  const info=await api("/api/info"); features=info.features;
+  $("fields").innerHTML=features.map(f=>`<label>${f.name}, ${f.unit}
+    <div class="row"><input type="range" id="r_${f.key}" min="${f.min}" max="${f.max}" value="${f.default}">
+    <input type="number" id="n_${f.key}" min="${f.min}" max="${f.max}" value="${f.default}"></div></label>`).join("");
+  features.forEach(f=>{
+    const r=$("r_"+f.key),n=$("n_"+f.key);
+    r.oninput=()=>n.value=r.value; n.oninput=()=>r.value=n.value;
+  });
+  const m=info.metrics;
+  $("info").innerHTML=`Модель: көп айнымалы сызықтық регрессия<br>
+   Оқу таңдамасы: ${m.train_size}, тест: ${m.test_size}<br>
+   <b>R² = ${m.r2.toFixed(3)}</b> · MAE = ${m.mae.toFixed(2)} балл · RMSE = ${m.rmse.toFixed(2)}`;
+  loadHist();
+}
+async function loadHist(){
+  const h=await api("/api/history");
+  $("hist").innerHTML=h.length?`<table><tr><th>Уақыты</th><th>Студент</th><th>Балл</th><th>Баға</th></tr>`+
+   h.map(x=>`<tr><td>${x.created}</td><td>${esc(x.student)}</td><td>${x.score}</td><td>${x.letter}</td></tr>`).join("")+`</table>`:
+   `<div class="muted">Әзірге болжам жоқ</div>`;
+}
+$("go").onclick=async()=>{
+  $("err").textContent="";
+  const body={student:$("student").value};
+  features.forEach(f=>body[f.key]=$("n_"+f.key).value);
+  try{
+    const r=await api("/api/predict",body);
+    $("empty").style.display="none";$("result").style.display="block";
+    $("score").textContent=r.score;$("letter").textContent=r.grade.letter;
+    $("gtext").textContent=r.grade.text;$("gpa").textContent="GPA: "+r.grade.gpa;
+    $("barFill").style.width=r.score+"%";
+    $("risk").innerHTML=r.risk?`<div class="warn">⚠ Сессиядан құлау қаупі жоғары (балл 50-ден төмен)</div>`:"";
+    $("factors").innerHTML=r.factors.map(f=>`<div class="f"><span>${f.name} (${f.value}${f.unit})</span>
+      <b class="${f.impact>=0?'pos':'neg'}">${f.impact>=0?'+':''}${f.impact}</b></div>`).join("");
+    $("tips").innerHTML=r.tips.map(t=>`<div class="tip">${t}</div>`).join("");
+    loadHist();
+  }catch(e){$("err").textContent=e.message}
+};
+$("batch").onclick=async()=>{
+  try{
+    const out=await api("/api/batch",{csv:$("csv").value});
+    $("batchOut").innerHTML=`<table><tr><th>Студент</th><th>Балл</th><th>Баға</th><th>Қауіп</th></tr>`+
+     out.map(x=>`<tr><td>${esc(x.student)}</td><td>${x.score}</td><td>${x.letter}</td><td>${x.risk?"⚠ иә":"—"}</td></tr>`).join("")+`</table>`;
+    loadHist();
+  }catch(e){$("batchOut").innerHTML=`<div class="err">${esc(e.message)}</div>`}
+};
+$("clear").onclick=async()=>{await api("/api/clear",{});loadHist();$("batchOut").innerHTML=""};
+init();
+</script>
+</body></html>
