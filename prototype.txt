@@ -1,0 +1,85 @@
+FIGMA ПРОТОТИПІ
+================
+
+Figma прототипінің сілтемесі (Share → Copy link, "Prototype" режимі):
+
+    ПРОТОТИП_СІЛТЕМЕСІН_ОСЫНДА_ҚОЙЫҢЫЗ  (мысалы: https://www.figma.com/proto/XXXXXXXX/...)
+
+Экрандар (diagrams/ui/ ішінде .png және .svg, дизайн-жүйе бөлек бетке арналған):
+
+    00-design-system   Дизайн-жүйе беті (Figma-да бөлек "Design System" беті)
+    01-login           Кіру
+    02-dashboard       Басты бет
+    03-predict         Жаңа болжау формасы
+    04-result          Болжам нәтижесі
+    05-batch           Топты CSV арқылы болжау
+    06-history         Болжамдар тарихы
+    07-students        Студенттер тізімі (оқытушы)
+    08-settings        Баптаулар
+
+Прототиптегі батырмалар байланысы (From → Button → To):
+
+    01-login       «Кіру»                       -> 02-dashboard
+    02-dashboard   Мәзір «Басты бет»            -> 02-dashboard
+    02-dashboard   Мәзір «Болжау»               -> 03-predict
+    02-dashboard   Мәзір «CSV жүктеу»           -> 05-batch
+    02-dashboard   Мәзір «Тарих»                -> 06-history
+    02-dashboard   Мәзір «Студенттер»           -> 07-students
+    02-dashboard   Мәзір «Баптаулар»            -> 08-settings
+    02-dashboard   «Жаңа болжау»                -> 03-predict
+    02-dashboard   «CSV жүктеу»                 -> 05-batch
+    02-dashboard   «Тарихты ашу»                -> 06-history
+    03-predict     Мәзір «Басты бет»            -> 02-dashboard
+    03-predict     Мәзір «Болжау»               -> 03-predict
+    03-predict     Мәзір «CSV жүктеу»           -> 05-batch
+    03-predict     Мәзір «Тарих»                -> 06-history
+    03-predict     Мәзір «Студенттер»           -> 07-students
+    03-predict     Мәзір «Баптаулар»            -> 08-settings
+    03-predict     «Болжау»                     -> 04-result
+    03-predict     «Артқа»                      -> 02-dashboard
+    04-result      Мәзір «Басты бет»            -> 02-dashboard
+    04-result      Мәзір «Болжау»               -> 03-predict
+    04-result      Мәзір «CSV жүктеу»           -> 05-batch
+    04-result      Мәзір «Тарих»                -> 06-history
+    04-result      Мәзір «Студенттер»           -> 07-students
+    04-result      Мәзір «Баптаулар»            -> 08-settings
+    04-result      «Жаңа болжау»                -> 03-predict
+    04-result      «Тарихқа өту»                -> 06-history
+    04-result      «Басты бет»                  -> 02-dashboard
+    05-batch       Мәзір «Басты бет»            -> 02-dashboard
+    05-batch       Мәзір «Болжау»               -> 03-predict
+    05-batch       Мәзір «CSV жүктеу»           -> 05-batch
+    05-batch       Мәзір «Тарих»                -> 06-history
+    05-batch       Мәзір «Студенттер»           -> 07-students
+    05-batch       Мәзір «Баптаулар»            -> 08-settings
+    05-batch       «Топты болжау»               -> 05-batch
+    05-batch       «Тарихқа өту»                -> 06-history
+    06-history     Мәзір «Басты бет»            -> 02-dashboard
+    06-history     Мәзір «Болжау»               -> 03-predict
+    06-history     Мәзір «CSV жүктеу»           -> 05-batch
+    06-history     Мәзір «Тарих»                -> 06-history
+    06-history     Мәзір «Студенттер»           -> 07-students
+    06-history     Мәзір «Баптаулар»            -> 08-settings
+    06-history     «Жаңа болжау»                -> 03-predict
+    06-history     «Қарау»                      -> 04-result
+    07-students    Мәзір «Басты бет»            -> 02-dashboard
+    07-students    Мәзір «Болжау»               -> 03-predict
+    07-students    Мәзір «CSV жүктеу»           -> 05-batch
+    07-students    Мәзір «Тарих»                -> 06-history
+    07-students    Мәзір «Студенттер»           -> 07-students
+    07-students    Мәзір «Баптаулар»            -> 08-settings
+    07-students    «Болжам жасау»               -> 03-predict
+    08-settings    Мәзір «Басты бет»            -> 02-dashboard
+    08-settings    Мәзір «Болжау»               -> 03-predict
+    08-settings    Мәзір «CSV жүктеу»           -> 05-batch
+    08-settings    Мәзір «Тарих»                -> 06-history
+    08-settings    Мәзір «Студенттер»           -> 07-students
+    08-settings    Мәзір «Баптаулар»            -> 08-settings
+    08-settings    «Сақтау»                     -> 02-dashboard
+    08-settings    «Шығу»                       -> 01-login
+
+Figma-да қалай жасау керек:
+    1. Figma-да жаңа Design файл ашыңыз, бірінші бетті "Screens", екіншісін "Design System" деп атаңыз.
+    2. diagrams/ui/00-design-system.svg файлын "Design System" бетіне, қалған 01–08 .svg файлдарын "Screens" бетіне сүйреп апарыңыз.
+    3. Prototype қосымшасында жоғарыдағы кестеге сәйкес әр батырмадан мақсатты экранға сызық жүргізіңіз (On click -> Navigate to).
+    4. Share -> Copy link (prototype) деп сілтемені жоғарыдағы жолға қойыңыз.

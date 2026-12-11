@@ -8,6 +8,8 @@ import db
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 MODEL, METRICS = M.train()
+MAX_BODY = 1_000_000   # 1 МБ-тан үлкен сұрауды қабылдамау (DoS-тан қорғау)
+MAX_CSV_ROWS = 500
 
 
 def parse_values(d):
@@ -38,6 +40,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _json(self):
         n = int(self.headers.get("Content-Length", 0))
+        if n > MAX_BODY:
+            raise ValueError("Сұрау тым үлкен (максимум 1 МБ)")
         return json.loads(self.rfile.read(n) or b"{}")
 
     def do_GET(self):
@@ -65,6 +69,8 @@ class Handler(BaseHTTPRequestHandler):
                 text = self._json().get("csv", "")
                 out = []
                 for row in csv.DictReader(io.StringIO(text)):
+                    if len(out) >= MAX_CSV_ROWS:
+                        raise ValueError(f"CSV-де {MAX_CSV_ROWS} жолдан артық болмауы керек")
                     vals = parse_values(row)
                     r = M.predict_all(MODEL, vals)
                     name = (row.get("student") or "").strip() or f"#{len(out) + 1}"
@@ -91,6 +97,7 @@ def free_port(start=8000):
 
 
 def main():
+    db.init_university()
     port = free_port()
     url = f"http://127.0.0.1:{port}"
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)

@@ -13,8 +13,8 @@ if errorlevel 1 goto nogit
 if not exist ".git" git init -q
 git branch -M main >nul 2>nul
 git config core.autocrlf false
-git config user.name >nul 2>nul || git config user.name "DiasAbdulll"
-git config user.email >nul 2>nul || git config user.email "DiasAbdulll@users.noreply.github.com"
+git config user.name "Абдулла Диас"
+git config user.email "DiasAbdulll@users.noreply.github.com"
 git remote remove origin >nul 2>nul
 git remote add origin %REPO%
 git add -A

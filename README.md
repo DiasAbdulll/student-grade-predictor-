@@ -1,6 +1,6 @@
 # Студенттің қорытынды бағасын болжайтын ақпараттық жүйе
 
-Автор: Диас Абдулла, группа: ______
+Автор: Абдулла Диас, группа: ______
 
 ## Мәселе
 
@@ -51,28 +51,54 @@
 
 ### 1. Use Case
 
-[![Use Case](docs/diagrams/01-usecase.png)](docs/diagrams/01-usecase.png)
+[![Use Case](diagrams/01-usecase.png)](diagrams/01-usecase.png)
 
 ### 2. Class
 
-[![Class](docs/diagrams/02-class.png)](docs/diagrams/02-class.png)
+[![Class](diagrams/02-class.png)](diagrams/02-class.png)
 
-### 3. Activity: Бағаны болжау
+### 3. Activity: Бағаны болжау (жолақтармен)
 
-[![Activity](docs/diagrams/03-activity.png)](docs/diagrams/03-activity.png)
+Диаграммада екі жолақ (swimlane) бар: **Студент** (деректерді енгізу, нәтижені қарау) және **Жүйе** (тексеру `validate(values)`, болжау `predict(x)`, есептеу, сақтау `save(prediction)`, нәтижені көрсету).
 
-### 4. Sequence: Бағаны болжау
+[![Activity](diagrams/03-activity.png)](diagrams/03-activity.png)
 
-[![Sequence](docs/diagrams/04-sequence.png)](docs/diagrams/04-sequence.png)
+### 4. Sequence: Бағаны болжау (нөмірленген)
 
-### 5. Component / Deployment
+Хабарламалар 1–10 деп нөмірленген және әдіс түрінде жазылған: `enterValues(values)`, `predict(values)`, `validate(values)`, `predict(x)`, `toGrade(score)`, `explain(x)`, `save(prediction)`, `showResult(result)`.
 
-[![Component](docs/diagrams/05-component.png)](docs/diagrams/05-component.png)
+[![Sequence](diagrams/04-sequence.png)](diagrams/04-sequence.png)
 
-### 6. ER (мәліметтер қоры)
+### 5. ER диаграммасы (5 кесте, қарға табаны)
 
-[![ER](docs/diagrams/06-er.png)](docs/diagrams/06-er.png)
+[![ER](diagrams/05-er.png)](diagrams/05-er.png)
 
-## UI дизайны (Figma)
+Кестелер: `users`, `students`, `subjects`, `grades`, `predictions`. Схема — [`db/schema.sql`](db/schema.sql) (әр кестеде 5 тест жазба бар), сұраулар — [`db/queries.sql`](db/queries.sql) (5 сұрау, JOIN және GROUP BY). Қосымша бірінші рет қосылғанда `data/university.db` файлын осы схема бойынша өзі жасайды.
 
-`docs/figma/ui-design.svg` файлын Figma-ға сүйреп апарсаңыз, редакциялауға болатын векторлық макет ашылады.
+### 5. C4 Context
+
+[![C4 Context](diagrams/05-c4-context.png)](diagrams/05-c4-context.png)
+
+### 5. C4 Container
+
+[![C4 Container](diagrams/05-c4-container.png)](diagrams/05-c4-container.png)
+
+## 6-жұмыс: UI, паттерн, тесттер, сапа
+
+### UI экрандары (8 экран + дизайн-жүйе)
+
+Экрандар `diagrams/ui/` ішінде (PNG және Figma-ға импорттауға болатын SVG). Батырмалар байланысы және Figma прототипінің сілтемесі — [`prototype.txt`](prototype.txt).
+
+| | | |
+|---|---|---|
+| ![Кіру](diagrams/ui/01-login.png) | ![Басты бет](diagrams/ui/02-dashboard.png) | ![Болжау](diagrams/ui/03-predict.png) |
+| ![Нәтиже](diagrams/ui/04-result.png) | ![CSV](diagrams/ui/05-batch.png) | ![Тарих](diagrams/ui/06-history.png) |
+| ![Студенттер](diagrams/ui/07-students.png) | ![Баптаулар](diagrams/ui/08-settings.png) | ![Дизайн-жүйе](diagrams/ui/00-design-system.png) |
+
+### Паттерн (Strategy)
+
+Код: [`code/strategy.py`](code/strategy.py), демо: `python code/demo.py`. Қай SOLID принципі қолданылғаны, STRIDE бойынша 6 қауіп және 2 өнімділік талабы — [`docs/quality.md`](docs/quality.md).
+
+### Тесттер
+
+14 тест-кейс (4-еуі негативті): [`docs/tests.md`](docs/tests.md). Автоматты іске қосу: `python tests/test_app.py`.

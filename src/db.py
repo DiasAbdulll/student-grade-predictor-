@@ -28,3 +28,16 @@ def last(n=20):
 def clear():
     with _conn() as c:
         c.execute("DELETE FROM predictions")
+
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def init_university():
+    """data/university.db файлын db/schema.sql бойынша жасайды (бар болса тиіспейді)."""
+    target = os.path.join(ROOT, "data", "university.db")
+    schema = os.path.join(ROOT, "db", "schema.sql")
+    if os.path.exists(target) or not os.path.exists(schema):
+        return
+    with open(schema, encoding="utf-8") as f, sqlite3.connect(target) as c:
+        c.executescript(f.read())

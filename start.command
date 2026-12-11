@@ -6,8 +6,8 @@ echo "== 1/2  GitHub-қа жүктеу =="
 if command -v git >/dev/null; then
   [ -d .git ] || git init -q
   git branch -M main 2>/dev/null
-  git config user.name  >/dev/null || git config user.name "DiasAbdulll"
-  git config user.email >/dev/null || git config user.email "DiasAbdulll@users.noreply.github.com"
+  git config user.name "Абдулла Диас"
+  git config user.email "DiasAbdulll@users.noreply.github.com"
   git remote remove origin 2>/dev/null
   git remote add origin "$REPO"
   git add -A
